@@ -33,6 +33,51 @@
         #if $current.barometer.has_data
         "barometer": {"value": $current.barometer.raw, "units": "$current.barometer.format(" ").lstrip()"},
         #end if
+        #try
+            #set $baro_trend_3h = $trend(time_delta=10800).barometer
+            #if $baro_trend_3h.has_data
+                #set $delta_baro_3h = $baro_trend_3h.raw
+                #set $thr_baro_3h = float($Extras.barometer_trend_threshold_3h)
+        "barometer delta 3h": {"value": $delta_baro_3h, "units": "$baro_trend_3h.format(" ").lstrip()"},
+                #if abs($delta_baro_3h) < $thr_baro_3h
+        "barometer trend 3h": "steady",
+                #elif $delta_baro_3h > 0
+        "barometer trend 3h": "rising",
+                #else
+        "barometer trend 3h": "falling",
+                #end if
+            #end if
+        #end try
+        #try
+            #set $baro_trend_12h = $trend(time_delta=43200).barometer
+            #if $baro_trend_12h.has_data
+                #set $delta_baro_12h = $baro_trend_12h.raw
+                #set $thr_baro_12h = float($Extras.barometer_trend_threshold_12h)
+        "barometer delta 12h": {"value": $delta_baro_12h, "units": "$baro_trend_12h.format(" ").lstrip()"},
+                #if abs($delta_baro_12h) < $thr_baro_12h
+        "barometer trend 12h": "steady",
+                #elif $delta_baro_12h > 0
+        "barometer trend 12h": "rising",
+                #else
+        "barometer trend 12h": "falling",
+                #end if
+            #end if
+        #end try
+        #try
+            #set $baro_trend_24h = $trend(time_delta=86400).barometer
+            #if $baro_trend_24h.has_data
+                #set $delta_baro_24h = $baro_trend_24h.raw
+                #set $thr_baro_24h = float($Extras.barometer_trend_threshold_24h)
+        "barometer delta 24h": {"value": $delta_baro_24h, "units": "$baro_trend_24h.format(" ").lstrip()"},
+                #if abs($delta_baro_24h) < $thr_baro_24h
+        "barometer trend 24h": "steady",
+                #elif $delta_baro_24h > 0
+        "barometer trend 24h": "rising",
+                #else
+        "barometer trend 24h": "falling",
+                #end if
+            #end if
+        #end try
         #if $current.windSpeed.has_data
         "wind speed": {"value": $current.windSpeed.raw, "units": "$current.windSpeed.format(" ").lstrip()"},
         #end if
@@ -57,6 +102,58 @@
         ## Last value can't end with a comma
         "void_end": null
     },
+    "hourly":
+    [
+        #set $first_hour = True
+        #for $h in $day.hours
+            #set $has_hour_data = $h.outTemp.has_data or $h.outHumidity.has_data or $h.barometer.has_data or $h.windSpeed.has_data or $h.windGust.has_data or $h.rain.has_data
+            #if $has_hour_data
+                #if not $first_hour
+        ,
+                #end if
+                #set $first_hour = False
+        {
+            #if $Extras.timestamp_fmt == "human"
+            "start": "$h.start.format("%a, %d %b %Y %H:%M:%S %Z")",
+            "end": "$h.end.format("%a, %d %b %Y %H:%M:%S %Z")",
+            #else
+            "start": "$h.start.format("%Y-%m-%dT%H:%M:%S%z")",
+            "end": "$h.end.format("%Y-%m-%dT%H:%M:%S%z")",
+            #end if
+
+            #if $h.outTemp.has_data
+            "temperature avg": {"value": $h.outTemp.avg.raw, "units": "$h.outTemp.avg.format(" ").lstrip()"},
+            "temperature max": {"value": $h.outTemp.max.raw, "units": "$h.outTemp.max.format(" ").lstrip()", "at": "$h.outTemp.maxtime"},
+            "temperature min": {"value": $h.outTemp.min.raw, "units": "$h.outTemp.min.format(" ").lstrip()", "at": "$h.outTemp.mintime"},
+            #end if
+
+            #if $h.outHumidity.has_data
+            "humidity avg": {"value": $h.outHumidity.avg.raw, "units": "$h.outHumidity.avg.format(" ").lstrip()"},
+            #end if
+
+            #if $h.barometer.has_data
+            "barometer avg": {"value": $h.barometer.avg.raw, "units": "$h.barometer.avg.format(" ").lstrip()"},
+            #end if
+
+            #if $h.windSpeed.has_data
+            "wind speed avg": {"value": $h.windSpeed.avg.raw, "units": "$h.windSpeed.avg.format(" ").lstrip()"},
+            "wind speed max": {"value": $h.windSpeed.max.raw, "units": "$h.windSpeed.max.format(" ").lstrip()", "at": "$h.windSpeed.maxtime"},
+            #end if
+
+            #if $h.windGust.has_data
+            "wind gust max": {"value": $h.windGust.max.raw, "units": "$h.windGust.max.format(" ").lstrip()", "at": "$h.windGust.maxtime"},
+            #end if
+
+            #if $h.rain.has_data
+            "rain total": {"value": $h.rain.sum.raw, "units": "$h.rain.sum.format(" ").lstrip()"},
+            #end if
+
+            ## Last value can't end with a comma
+            "void_end": null
+        }
+            #end if
+        #end for
+    ],
     "day":
     {
         #if $day.outTemp.has_data

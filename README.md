@@ -7,6 +7,8 @@ type of client...smartphone app, dynamic javascript page, automated bot.
 This is most of the same data that can be found in the default "Seasons" report's `rss.xml` output, but formatted in
 the JSON format for easier consumption by clients.
 
+The full output (`weewx.json`) also includes an `hourly` array with per-hour aggregates for the current day, plus 3h/12h/24h barometer deltas and trend strings.
+
 
 ## Installing
 
